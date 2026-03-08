@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCare — Online Pharmacy</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="loader" class="loader hidden">
+    <div class="loader-inner"><div class="loader-spinner"></div><span>Please wait…</span></div>
+  </div>
+  <div id="toast-container"></div>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay hidden" id="modal-login">
+    <div class="modal" style="max-width:400px">
+      <button class="modal-close" data-close="modal-login">✕</button>
+      <div class="modal-logo"><div class="logo-box">💊</div><span class="modal-brand">MediCare</span></div>
+      <h2 class="modal-title">Welcome Back</h2>
+      <p class="modal-sub">Sign in to your account</p>
+      <form class="modal-form" id="form-login">
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
+          <input class="field-input" type="email" id="login-email" placeholder="you@example.com" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <input class="field-input" type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-modal">🔐 Sign In</button>
+      </form>
+      <p class="modal-switch">Don't have an account? <a class="modal-link" id="link-to-register">Register here</a></p>
+      <div class="hint-box">💡 Admin demo: admin@medicare.com / admin123</div>
+    </div>
+  </div>
+
+  <!-- REGISTER MODAL -->
+  <div class="modal-overlay hidden" id="modal-register">
+    <div class="modal" style="max-width:460px">
+      <button class="modal-close" data-close="modal-register">✕</button>
+      <div class="modal-logo"><div class="logo-box">💊</div><span class="modal-brand">MediCare</span></div>
+      <h2 class="modal-title">Create Account</h2>
+      <p class="modal-sub">Join MediCare for easy medicine ordering</p>
+      <form class="modal-form" id="form-register">
+        <div class="field-group"><label class="field-label">Full Name *</label>
+          <input class="field-input" type="text" id="reg-name" placeholder="Your full name" required /></div>
+        <div class="field-group"><label class="field-label">Email Address *</label>
+          <input class="field-input" type="email" id="reg-email" placeholder="you@example.com" required /></div>
+        <div class="field-group"><label class="field-label">Phone Number</label>
+          <input class="field-input" type="tel" id="reg-phone" placeholder="+91 98765 43210" /></div>
+        <div class="field-group"><label class="field-label">Password * (min 6 chars)</label>
+          <input class="field-input" type="password" id="reg-password" placeholder="Choose a strong password" required /></div>
+        <div class="field-group"><label class="field-label">Default Delivery Address</label>
+          <textarea class="field-input field-textarea" id="reg-address" placeholder="Your home or office address"></textarea></div>
+        <button type="submit" class="btn-modal">🎉 Create Account</button>
+      </form>
+      <p class="modal-switch">Already have an account? <a class="modal-link" id="link-to-login">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS MODAL -->
+  <div class="modal-overlay hidden" id="modal-success">
+    <div class="modal modal-success-box">
+      <div class="success-icon">✓</div>
+      <h2 class="modal-title">Order Placed!</h2>
+      <p class="modal-sub">Your order has been received.<br>We will deliver to your address soon.</p>
+      <div class="order-num-box" id="success-order-id">Order #MC-00000</div>
+      <button class="btn-modal" id="btn-continue-shopping">🏠 Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- EDIT MEDICINE MODAL (ADMIN) -->
+  <div class="modal-overlay hidden" id="modal-edit">
+    <div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto">
+      <button class="modal-close" data-close="modal-edit">✕</button>
+      <h2 class="modal-title" style="margin-bottom:20px">✏️ Edit Medicine</h2>
+      <input type="hidden" id="edit-id" />
+      <form id="form-edit">
+        <div class="form-grid">
+          <div class="field-group"><label class="field-label">Name *</label>
+            <input class="field-input" type="text" id="edit-name" required /></div>
+          <div class="field-group"><label class="field-label">Category</label>
+            <select class="field-input" id="edit-category">
+              <option>Pain Relief</option><option>Vitamins</option><option>Antibiotics</option>
+              <option>Devices</option><option>Skin Care</option><option>Digestive</option>
+              <option>Cardiac</option><option>Diabetes</option><option>Other</option>
+            </select></div>
+          <div class="field-group"><label class="field-label">Price (₹) *</label>
+            <input class="field-input" type="number" id="edit-price" step="0.01" min="0" required /></div>
+          <div class="field-group"><label class="field-label">Stock *</label>
+            <input class="field-input" type="number" id="edit-stock" min="0" required /></div>
+          <div class="field-group"><label class="field-label">Expiry Date</label>
+            <input class="field-input" type="date" id="edit-expiry" /></div>
+          <div class="field-group"><label class="field-label">Manufacturer</label>
+            <input class="field-input" type="text" id="edit-manufacturer" /></div>
+          <div class="field-group"><label class="field-label">Icon (emoji)</label>
+            <input class="field-input" type="text" id="edit-icon" placeholder="💊" /></div>
+          <div class="field-group"><label class="field-label">Badge</label>
+            <select class="field-input" id="edit-badge">
+              <option value="">None</option><option value="badge-new">New Arrival</option>
+              <option value="badge-hot">Hot Seller</option><option value="badge-sale">On Sale</option>
+              <option value="badge-rx">Rx Only</option>
+            </select></div>
+          <div class="field-group full-col"><label class="field-label">Description</label>
+            <textarea class="field-input field-textarea" id="edit-description"></textarea></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <button type="submit" class="btn-teal">💾 Save Changes</button>
+          <button type="button" class="btn-cancel" data-close="modal-edit">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <nav id="navbar"></nav>
+  <main id="app">
+    <div id="page-home"   class="page active"></div>
+    <div id="page-shop"   class="page"></div>
+    <div id="page-cart"   class="page"></div>
+    <div id="page-orders" class="page"></div>
+    <div id="page-admin"  class="page"></div>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="components/toast.js"></script>
+  <script src="components/modal.js"></script>
+  <script src="components/navbar.js"></script>
+  <script src="pages/home.js"></script>
+  <script src="pages/shop.js"></script>
+  <script src="pages/cart.js"></script>
+  <script src="pages/orders.js"></script>
+  <script src="pages/admin.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
