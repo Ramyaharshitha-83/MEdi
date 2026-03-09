@@ -1,5 +1,9 @@
 import os
+import mimetypes
 from flask import Flask, send_from_directory, jsonify
+
+mimetypes.add_type('application/javascript', '.js')
+mimetypes.add_type('text/css', '.css')
 
 try:
     from dotenv import load_dotenv
@@ -42,22 +46,25 @@ app.register_blueprint(medicine_bp)
 app.register_blueprint(order_bp)
 app.register_blueprint(admin_bp)
 
-@app.route("/", defaults={"path": ""})
-@app.route("/<path:path>")
-def serve_frontend(path):
-    frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend", "src")
-    full_path = os.path.join(frontend_dir, path)
-    if path and os.path.exists(full_path):
-        return send_from_directory(frontend_dir, path)
-    return send_from_directory(frontend_dir, "index.html")
-
 @app.route("/api/health")
 def health():
     return jsonify({"status": "ok", "message": "MediCare API is running ✅"})
 
-@app.errorhandler(404)
-def not_found(e):
-    return jsonify({"error": "Endpoint not found"}), 404
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def serve_frontend(path):
+    # Don't catch API routes — let them 404 normally
+    if path.startswith("api/"):
+        return jsonify({"error": "Endpoint not found"}), 404
+
+    frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend", "src")
+    full_path = os.path.join(frontend_dir, path)
+
+    if path and os.path.exists(full_path):
+        return send_from_directory(frontend_dir, path)
+
+    # Only fall back to index.html for non-file requests
+    return send_from_directory(frontend_dir, "index.html")
 
 @app.errorhandler(500)
 def server_error(e):
